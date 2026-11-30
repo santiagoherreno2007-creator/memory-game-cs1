@@ -1,0 +1,143 @@
+"""
+Computer Science I - Semestre 2026-3
+Equipo: 5
+Juego: Memory Game (Doubly linked list para gestion de cartas)
+Integrantes: Dilan Herreño Y mateo Cusba
+
+Modulo: opponent.py
+contiene las estructuras de datos y los algoritmos del oponente
+No depende de pygame ni de game.py, asi que se puede probar de forma independiente
+"""
+
+
+class CardNode:
+    """nodo de la lista doblemente enlazada; representa una carta  revelada"""
+
+    def __init__(self, value, position):
+        self.value = value  # valor de la carta (por ejemplo un id de simbolo)
+        self.position = position  # tupla (fila,columna) en el tablero
+        self.prev = None  # nodo anterior
+        self.next = None  # nodo siguiente
+
+
+class DoublyLinkedList:
+    """Lista doblemente enlazada con la memoria del oponente
+    guarda las cartas que se han visto(y que aun no se han emparejado)
+    """
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self.size = 0
+
+    # Utilidades
+
+    def __len__(self):
+        return self.size
+
+    def _find_node(self, position):
+        """Devuelve el nodo con esa posicion, o None O(n)"""
+        current = self.head
+        while current is not None:
+            if current.position == position:
+                return current
+            current = current.next
+        return None
+
+    def contains_position(self, position):
+        return self._find_node(position) is not None
+
+    # ----OPERACIONES PRINCIPALES-------
+
+    def insert_card(self, value, position):
+        """Inserta una carta al final (tail) si su posicion no esta registrada
+        Retorna true si se inserto,
+        false si la posicion ya existia
+        complejidad: O(n) por la verificacion de duplicados
+        """
+
+        if self.contains_position(position):
+            return False
+
+        new_node = CardNode(value, position)
+
+        if self.head is None:  # lista vacia
+            self.head = new_node
+            self.tail = new_node
+        else:  # enlazar al final
+            new_node.prev = self.tail
+            self.tail.next = new_node
+            self.tail = new_node
+
+        self.size += 1
+        return True
+
+    def remove_by_position(self, position):
+        """Elimina el nodo de esa posicion y reconecta sus vecinos
+        Retorna True si lo elimino,
+        False si no existia
+        Complejidad: O(n) para buscar, O(1) para desenlazar
+        """
+        node = self._find_node(position)
+        if node is None:
+            return False
+
+        if node.prev is not None:
+            node.prev.next = node.next
+        else:  # era la cabeza
+            self.head = node.next
+
+        if node.next is not None:
+            node.next.prev = node.prev
+        else:  # era la cola
+            self.tail = node.prev
+
+        node.prev = None
+        node.next = None
+        self.size -= 1
+        return True
+
+    def search_forward(self, value, exclude_pos):
+        """Recorre de head a tail (usando.next) buscamos una carta con el mismo value
+        y distinta posicion exclude_pos
+
+        Retorna la posicion encontrada o None. complejidad O(n)
+        """
+
+        current = self.head
+        while current is not None:
+            if current.value == value and current.position != exclude_pos:
+                return current.position
+            current = current.next
+        return None
+
+    def search_backward(self, value, exclude_pos):
+        """Recorre de tail a head(usando.prev) buscamos una carta con el mismo value
+        y distinta posicion exclude_pos.
+
+        Retorna la posicion encontrada o None. complejidad O(n)
+        """
+
+        current = self.tail
+        while current is not None:
+            if current.value == value and current.position != exclude_pos:
+                return current.position
+            current = current.prev
+        return None
+
+    def find_known_pair(self):
+        """Busca dos nodos distintos con el mismo value
+
+        Retorna(pos1,pos2) o None si no hay ningun par conocido.
+        complejidad: O(n^2) en el peor caso
+        """
+
+        current = self.head
+        while current is not None:
+            runner = current.next
+            while runner is not None:
+                if runner.value == current.value:
+                    return (current.position, runner.position)
+                runner = runner.next
+            current = current.next
+        return None
