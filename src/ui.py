@@ -1,8 +1,8 @@
 """
 Equipo 5 - Memory Game
-Integrantes: Nossa Orjuela Isabella, Herrero Cifuentes Delan Santiago,
+Integrantes: Herrero Cifuentes Delan Santiago,
              Cusba Marin Gabriel Mateo
-Archivo: ui.py - Renderizado con Pygame y detección de clics.
+Archivo: ui.py - Renderized with pygames.
 """
 
 import pygame
@@ -55,7 +55,7 @@ class UI:
             rects.append(row_rects)
         return rects
 
-    # ---------- Enter ----------
+    #  - Enter -
     def get_card_at(self, pos):
         """Retorna (fila, columna) de la carta bajo el mouse, o None."""
         for r, row_rects in enumerate(self.card_rects):
@@ -67,7 +67,7 @@ class UI:
     def is_restart_click(self, pos):
         return self.restart_rect.collidepoint(pos)
 
-     # ---------- Draw ----------
+     #  - Draw -
     def _draw_text(self, text, font, color, center=None, topleft=None):
         surface = font.render(text, True, color)
         rect = surface.get_rect()
