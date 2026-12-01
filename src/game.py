@@ -83,13 +83,13 @@ class MemoryGame:
         return es_pareja, pos1, pos2
 
     def is_game_over(self):
-        """True cuando todas las cartas están emparejadas."""
+        """True when all the cards are paired."""
         return all(
             cell == MATCHED for row in self.state for cell in row
         )
 
     def get_winner(self):
-        """Retorna HUMAN, AI o None (empate o juego sin terminar)."""
+        """Return HUMAN, AI o None (tie or game unfinished)."""
         if not self.is_game_over():
             return None
         if self.scores[HUMAN] > self.scores[AI]:
