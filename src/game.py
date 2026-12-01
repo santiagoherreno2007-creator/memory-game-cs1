@@ -46,14 +46,15 @@ class MemoryGame:
     def flip_card(self, row, col):
         "Flip a card. Return the value or none if the play is not valid."
         if not (0 <= row < self.rows and 0 <= col < self.cols):
-            if self.state[row][col] != HIDDEN:
+            return None
+        if self.state[row][col] != HIDDEN:
                 return None
-            if len(self.flipped_card) >= 2:
+        if len(self.flipped_card) >= 2:
                 return None
 
-            self.state[row][col] != REVEALED
-            self.flipped_cards.append((row, col))
-            return self.board[row][col]
+        self.state[row][col] != REVEALED
+        self.flipped_cards.append((row, col))
+        return self.board[row][col]
 
     def evaluate_pair(self):
         """
