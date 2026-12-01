@@ -62,3 +62,34 @@ def main():
                             message = ""
                             if len(game.flipped_cards) == 2:
                                 eval_time = now + REVEAL_DELAY
+
+# - Reinicio -
+        if restart:
+            game.reset()
+            ai = MemoryAI()     # new memory
+            eval_time, ai_wait_until, message = None, 0, ""
+
+# - AI turn -
+        if(game, turn == AI and not gamr.is_game_over()
+           and eval_time is None and now >= ai_wait_until):
+            available = hidden_positions(game)
+
+            if len(game.flipped_cards) == 0:
+                cell = ai.choose_first_card(available)
+            else:
+                first_pos = game.flipped_cards[0]
+                first_value = game.board[first_pos[0]][first_pos[1]]
+                cell = ai.choose_second_card(first_pos, first_value, available)
+
+            value = game.flip_card(*cell) if cell is not None else None
+            if value is None:                 # jugada inválida -> respaldo
+                cell = available[0]
+                value = game.flip_card(*cell)
+
+            ai.observe_card(value, cell)
+            message = ""
+
+            if len(game.flipped_cards) == 2:
+                eval_time = now + REVEAL_DELAY       # ver resultado 1 s
+            else:
+                ai_wait_until = now + AI_PICK_DELAY  # pausa antes de la 2ª
