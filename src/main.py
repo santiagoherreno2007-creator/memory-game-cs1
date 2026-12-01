@@ -70,7 +70,7 @@ def main():
             eval_time, ai_wait_until, message = None, 0, ""
 
 # - AI turn -
-        if(game, turn == AI and not gamr.is_game_over()
+        if(game, turn == AI and not game.is_game_over()
            and eval_time is None and now >= ai_wait_until):
             available = hidden_positions(game)
 
@@ -93,3 +93,26 @@ def main():
                 eval_time = now + REVEAL_DELAY       # ver resultado 1 s
             else:
                 ai_wait_until = now + AI_PICK_DELAY  # pausa antes de la 2ª
+
+# - Evaluate the pair when beats the timer -
+        if eval_time is not None and now >= eval_time:
+            result = game.evaluate_pair()
+            eval_time = None
+            if result is not None:
+                es_pareja, pos1, pos2 = result
+                if es_pareja:
+                    ai.notify_match(pos1, pos2)
+                    message = "¡Pareja!"
+                else:
+                    message = "No coinciden"
+
+        # ---------- Dibujar ----------
+        ui.draw(game, message)
+        ui.tick(60)
+
+    ui.quit()
+    sys.exit()
+
+
+if __name__ == "__main__":
+    main()
