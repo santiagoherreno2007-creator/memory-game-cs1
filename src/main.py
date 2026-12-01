@@ -70,7 +70,7 @@ def main():
             eval_time, ai_wait_until, message = None, 0, ""
 
 # - AI turn -
-        if(game, turn == AI and not game.is_game_over()
+        if(game.turn == AI and not game.is_game_over()
            and eval_time is None and now >= ai_wait_until):
             available = hidden_positions(game)
 
