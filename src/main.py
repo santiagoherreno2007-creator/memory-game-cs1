@@ -15,6 +15,14 @@ from ui import UI
 REVEAL_DELAY = 1000   # ms con las 2 cartas visibles antes de evaluar
 AI_PICK_DELAY = 600   # ms entre la 1ª y la 2ª carta de la IA
 
+# Dificultad de la IA (cambia el nivel para ajustar)
+DIFFICULTIES = {
+    "facil":   {"memory_limit": 3,    "forget_prob": 0.35},
+    "medio":   {"memory_limit": 6,    "forget_prob": 0.15},
+    "dificil": {"memory_limit": None, "forget_prob": 0.0},
+}
+LEVEL = "facil"
+
 
 def hidden_positions(game):
     """Lista de posiciones (fila, col) de las cartas que siguen ocultas."""
@@ -27,7 +35,7 @@ def hidden_positions(game):
 
 def main():
     game = MemoryGame(rows=4, cols=4)
-    ai = MemoryAI()
+    ai = MemoryAI(**DIFFICULTIES[LEVEL])
     ui = UI(game)
 
     eval_time = None      # momento (ms) en que se evaluará el par volteado
@@ -66,7 +74,7 @@ def main():
 # - Reinicio -
         if restart:
             game.reset()
-            ai = MemoryAI()     # new memory
+            ai = MemoryAI(**DIFFICULTIES[LEVEL])     # new memory
             eval_time, ai_wait_until, message = None, 0, ""
 
 # - AI turn -

@@ -26,7 +26,7 @@ SEED = 2026
 OUTPUT_FILE = ROOT / "results" / "benchmark.txt"
 
 
-def play_game(rng, ai_starts, use_memory=True):
+def play_game(rng, ai_starts, use_memory=True, ai_kwargs=None):
     """Simula una partida completa. Retorna un dict con el resultado.
 
     Jugador "A" = MemoryAI (o jugador aleatorio si use_memory=False,
@@ -39,7 +39,7 @@ def play_game(rng, ai_starts, use_memory=True):
     board = dict(zip(positions, values))
 
     available = set(positions)
-    ai = MemoryAI(seed=rng.randrange(10**9))
+    ai = MemoryAI(seed=rng.randrange(10**9), **(ai_kwargs or {}))
     scores = {"A": 0, "B": 0}
     turn = "A" if ai_starts else "B"
     turns = 0
@@ -73,13 +73,14 @@ def play_game(rng, ai_starts, use_memory=True):
     return {"A": scores["A"], "B": scores["B"], "turns": turns}
 
 
-def run_experiment(num_games, use_memory, seed):
+def run_experiment(num_games, use_memory, seed, ai_kwargs=None):
     rng = random.Random(seed)
     wins_a = wins_b = draws = 0
     total_a = total_b = total_turns = 0
 
     for i in range(num_games):
-        result = play_game(rng, ai_starts=(i % 2 == 0), use_memory=use_memory)
+        result = play_game(rng, ai_starts=(i % 2 == 0),
+                           use_memory=use_memory, ai_kwargs=ai_kwargs)
         total_a += result["A"]
         total_b += result["B"]
         total_turns += result["turns"]
@@ -111,11 +112,23 @@ def format_block(title, stats, label_a):
     ])
 
 
-def main():
-    ai_stats = run_experiment(NUM_GAMES, use_memory=True, seed=SEED)
-    base_stats = run_experiment(NUM_GAMES, use_memory=False, seed=SEED)
+LEVELS = {
+    "Memoria completa": {},
+    "Medio (límite 6, olvido 15%)": {"memory_limit": 6, "forget_prob": 0.15},
+    "Fácil (límite 3, olvido 35%)": {"memory_limit": 3, "forget_prob": 0.35},
+}
 
-    report = "\n".join([
+
+def main():
+    blocks = []
+    for name, kwargs in LEVELS.items():
+        stats = run_experiment(NUM_GAMES, use_memory=True, seed=SEED, ai_kwargs=kwargs)
+        blocks.append(format_block(f"MemoryAI - {name} vs Aleatorio", stats, "MemoryAI"))
+
+    base_stats = run_experiment(NUM_GAMES, use_memory=False, seed=SEED)
+    blocks.append(format_block("Línea base: Aleatorio vs Aleatorio", base_stats, "Aleatorio A"))
+
+    header = [
         "BENCHMARK - Memory Game (MemoryAI vs jugador aleatorio)",
         "=" * 55,
         f"Fecha: {datetime.now():%Y-%m-%d %H:%M}",
@@ -123,17 +136,10 @@ def main():
         f"Partidas: {NUM_GAMES} | Semilla: {SEED}",
         "El primer turno se alterna entre ambos jugadores.",
         "",
-        format_block("MemoryAI (lista doble) vs Aleatorio", ai_stats, "MemoryAI"),
-        "",
-        format_block("Línea base: Aleatorio vs Aleatorio", base_stats, "Aleatorio A"),
-        "",
-    ])
+    ]
+    report = "\n".join(header) + "\n\n".join(blocks) + "\n"
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(report, encoding="utf-8")
     print(report)
     print(f"Resultados guardados en {OUTPUT_FILE}")
-
-
-if __name__ == "__main__":
-    main()

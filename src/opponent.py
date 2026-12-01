@@ -99,6 +99,27 @@ class DoublyLinkedList:
         self.size -= 1
         return True
 
+    def remove_oldest(self):
+        """Elimina la cabeza (la carta vista hace más tiempo). O(1).
+
+        Retorna la posición eliminada, o None si la lista está vacía.
+        """
+        if self.head is None:
+            return None
+
+        node = self.head
+        self.head = node.next
+        if self.head is not None:
+            self.head.prev = None
+        else:                       # la lista quedó vacía
+            self.tail = None
+
+        node.next = None
+        self.size -= 1
+        return node.position
+
+    
+
     def search_forward(self, value, exclude_pos):
         """Recorre de head a tail (usando.next) buscamos una carta con el mismo value
         y distinta posicion exclude_pos
@@ -152,16 +173,27 @@ class MemoryAI:
     en cada turno
     """
 
-    def __init__(self, seed=None):
+    def __init__(self, seed=None, memory_limit=None, forget_prob=0.0):
+        """
+        memory_limit: máximo de cartas que recuerda (None = sin límite).
+        forget_prob:  probabilidad (0 a 1) de ignorar lo que sabe en una decisión.
+        """
         self.memory = DoublyLinkedList()
-        self.planned_second = None  # segunda jugada planeada(pos2)
-        self._rng = random.Random(seed)  # seed fija ->pruebas reproducibles
-
-        # ------Actualizacion de memoria------
+        self.planned_second = None
+        self.memory_limit = memory_limit
+        self.forget_prob = forget_prob
+        self._rng = random.Random(seed)
 
     def observe_card(self, value, position):
-        """Registra carta revelada en la memoria (sin duplicar posiciones)"""
+        """Registra una carta revelada; si la memoria se llena, olvida la más antigua."""
         self.memory.insert_card(value, position)
+        if self.memory_limit is not None:
+            while self.memory.size > self.memory_limit:
+                self.memory.remove_oldest()
+
+    def _forgets(self):
+        """True si en esta decisión la IA 'se olvida' de lo que sabe."""
+        return self._rng.random() < self.forget_prob
 
     def notify_match(self, pos1, pos2):
         """Se emparejaron las cartas, se eliminan de la memoria"""
@@ -197,7 +229,7 @@ class MemoryAI:
         self.planned_second = None
 
         pair = self.memory.find_known_pair()
-        if pair is not None:
+        if pair is not None and not self._forgets():
             pos1, pos2 = pair
             self.planned_second = pos2
             return pos1
@@ -220,7 +252,7 @@ class MemoryAI:
 
         # 2. coincidencia conocida en la primera carta
         match = self.memory.search_backward(first_value, exclude_pos=first_pos)
-        if match is not None:
+        if match is not None and not self._forgets():
             return match
 
         # 3. exploracion

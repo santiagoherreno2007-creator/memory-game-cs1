@@ -4,7 +4,7 @@ Equipo: 5
 Juego: Memory Game (Doubly linked list para gestion de cartas)
 Integrantes: Dilan Herreño Y mateo Cusba
 
-Modulo: test.py
+Modulo: tests.py
 pruebas unitarias de DoublyLinkedList y memoryAi
 """
 
@@ -53,6 +53,7 @@ class TestDoublyLinkedList(unittest.TestCase):
         self.d11.remove_by_position((0, 0))
         self.assertIsNone(self.d11.tail)
         self.assertEqual(self.d11.size, 0)
+        self.assertIsNone(self.d11.head)
 
     def test_remove_missing_returns_false(self):
         self.assertFalse(self.d11.remove_by_position((9, 9)))
@@ -76,6 +77,14 @@ class TestDoublyLinkedList(unittest.TestCase):
         self.assertIsNone(self.d11.find_known_pair())
         self.d11.insert_card("1", (1, 0))
         self.assertEqual(self.d11.find_known_pair(), ((0, 0), (1, 0)))
+
+    def test_remove_oldest(self):
+        for i in range(3):
+            self.d11.insert_card(i, (0, i))
+        self.assertEqual(self.d11.remove_oldest(), (0, 0))
+        self.assertEqual(self.d11.head.position, (0, 1))
+        self.assertIsNone(self.d11.head.prev)
+        self.assertEqual(self.d11.size, 2)
 
 
 class Test_memoryAI(unittest.TestCase):
@@ -119,6 +128,23 @@ class Test_memoryAI(unittest.TestCase):
         ai.notify_match((0, 0), (1, 1))
         self.assertEqual(ai.memory.size, 0)
         self.assertIsNone(ai.memory.find_known_pair())
+
+class TestMemoryLimit(unittest.TestCase):
+
+    def test_memory_limit_forgets_oldest(self):
+        ai = MemoryAI(seed=1, memory_limit=2)
+        ai.observe_card(1, (0, 0))
+        ai.observe_card(2, (0, 1))
+        ai.observe_card(3, (1, 0))      # supera el límite: se olvida (0,0)
+        self.assertEqual(ai.memory.size, 2)
+        self.assertFalse(ai.memory.contains_position((0, 0)))
+
+    def test_always_forgets_ignores_known_pair(self):
+        ai = MemoryAI(seed=1, forget_prob=1.0)
+        ai.observe_card(5, (0, 0))
+        ai.observe_card(5, (1, 1))
+        available = [(0, 0), (1, 1), (0, 1), (1, 0)]
+        self.assertIn(ai.choose_first_card(available), [(0, 1), (1, 0)])
 
 if __name__ == "__main__":
         unittest.main()
