@@ -1,0 +1,23 @@
+BENCHMARK - Memory Game (MemoryAI vs jugador aleatorio)
+=======================================================
+Fecha: 2026-11-30 23:53
+Tablero: 4x4 (8 parejas) | Partidas: 100 | Semilla: 2026
+El primer turno se alterna entre ambos jugadores.
+
+MemoryAI (lista doble) vs Aleatorio
+-----------------------------------
+MemoryAI gana:        100 (100%)
+Aleatorio gana:     0 (0%)
+Empates:            0 (0%)
+Parejas promedio MemoryAI: 7.71
+Parejas promedio Aleatorio: 0.29
+Turnos promedio por partida: 13.9
+
+Línea base: Aleatorio vs Aleatorio
+----------------------------------
+Aleatorio A gana:         46 (46%)
+Aleatorio gana:    37 (37%)
+Empates:           17 (17%)
+Parejas promedio Aleatorio A: 4.11
+Parejas promedio Aleatorio: 3.89
+Turnos promedio por partida: 65.2
