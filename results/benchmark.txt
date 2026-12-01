@@ -1,7 +1,7 @@
 BENCHMARK - Memory Game (MemoryAI vs jugador aleatorio)
 =======================================================
 Fecha: 2026-11-30 23:53
-Tablero: 4x4 (8 parejas) | Partidas: 100 | Semilla: 2026
+Tablero: 4x4 (8 parejas) | Partidgit pull origin main.as: 100 | Semilla: 2026
 El primer turno se alterna entre ambos jugadores.
 
 MemoryAI (lista doble) vs Aleatorio

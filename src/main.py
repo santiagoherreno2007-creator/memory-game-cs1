@@ -1,6 +1,6 @@
 """
 Equipo 5 - Memory Game
-Integrantes: Herreño Cifuentes Delan Santiago,
+Integrantes: Herreño Cifuentes Dilan Santiago,
              Cusba Marin Gabriel Mateo
 Archivo: main.py - Punto de entrada y bucle principal del juego.
 """
@@ -70,7 +70,7 @@ def main():
             eval_time, ai_wait_until, message = None, 0, ""
 
 # - AI turn -
-        if(game, turn == AI and not game.is_game_over()
+        if(game.turn == AI and not game.is_game_over()
            and eval_time is None and now >= ai_wait_until):
             available = hidden_positions(game)
 
@@ -98,6 +98,7 @@ def main():
         if eval_time is not None and now >= eval_time:
             result = game.evaluate_pair()
             eval_time = None
+            ai_wait_until = now + AI_PICK_DELAY   # pausa antes de la siguiente jugada
             if result is not None:
                 es_pareja, pos1, pos2 = result
                 if es_pareja:
