@@ -95,3 +95,47 @@ class UI:
                 if state != HIDDEN:
                     self._draw_text(str(game.board[r][c]), self.card_font,
                                     TEXT_COLOR, center=rect.center)
+
+    def _draw_panel(self, game, message):
+        pygame.draw.rect(self.screen, PANEL_COLOR, self.panel_rect, border_radius=12)
+        x = self.panel_rect.x + 20
+        y = self.panel_rect.y + 20
+
+        self._draw_text("Memory", self.title_font, TEXT_COLOR, topleft=(x, y))
+        self._draw_text(f"Humano: {game.scores[HUMAN]}", self.text_font,
+                        HUMAN_COLOR, topleft=(x, y + 70))
+        self._draw_text(f"IA: {game.scores[AI]}", self.text_font,
+                        AI_COLOR, topleft=(x, y + 110))
+
+        if not game.is_game_over():
+            turn_name = "Humano" if game.turn == HUMAN else "IA"
+            turn_color = HUMAN_COLOR if game.turn == HUMAN else AI_COLOR
+            self._draw_text("Turno:", self.small_font, TEXT_COLOR, topleft=(x, y + 170))
+            self._draw_text(turn_name, self.text_font, turn_color, topleft=(x, y + 195))
+            if message:
+                self._draw_text(message, self.small_font, TEXT_COLOR, topleft=(x, y + 250))
+        else:
+            winner = game.get_winner()
+            if winner == HUMAN:
+                result, color = "¡Ganaste!", HUMAN_COLOR
+            elif winner == AI:
+                result, color = "Ganó la IA", AI_COLOR
+            else:
+                result, color = "¡Empate!", TEXT_COLOR
+            self._draw_text(result, self.title_font, color, topleft=(x, y + 190))
+
+            pygame.draw.rect(self.screen, REVEALED_COLOR, self.restart_rect, border_radius=8)
+            self._draw_text("Reiniciar (R)", self.text_font, TEXT_COLOR,
+                            center=self.restart_rect.center)
+
+    def draw(self, game, message=""):
+        self.screen.fill(BG_COLOR)
+        self._draw_cards(game)
+        self._draw_panel(game, message)
+        pygame.display.flip()
+
+    def tick(self, fps=60):
+        self.clock.tick(fps)
+
+    def quit(self):
+        pygame.quit()
