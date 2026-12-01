@@ -137,9 +137,14 @@ def main():
         "El primer turno se alterna entre ambos jugadores.",
         "",
     ]
-    report = "\n".join(header) + "\n\n".join(blocks) + "\n"
+    report = "\n".join(header) + "\n" + "\n\n".join(blocks) + "\n"
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(report, encoding="utf-8")
     print(report)
     print(f"Resultados guardados en {OUTPUT_FILE}")
+
+
+
+if __name__ == "__main__":
+    main()

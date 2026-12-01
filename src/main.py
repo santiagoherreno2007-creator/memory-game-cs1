@@ -21,7 +21,7 @@ DIFFICULTIES = {
     "medio":   {"memory_limit": 6,    "forget_prob": 0.15},
     "dificil": {"memory_limit": None, "forget_prob": 0.0},
 }
-LEVEL = "facil"
+LEVEL = "medio"
 
 
 def hidden_positions(game):

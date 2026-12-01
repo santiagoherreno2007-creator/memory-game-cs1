@@ -2,7 +2,7 @@
 Computer Science I - Semestre 2026-3
 Equipo: 5
 Juego: Memory Game (Doubly linked list para gestion de cartas)
-Integrantes: Dilan Herreño Y mateo Cusba
+Integrantes: Integrantes: Cusba Marin Gabriel Mateo, Herreño Cifuentes Dilan Santiago
 
 Modulo: opponent.py
 contiene las estructuras de datos y los algoritmos del oponente

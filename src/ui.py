@@ -1,6 +1,6 @@
 """
 Equipo 5 - Memory Game
-Integrantes: Herrero Cifuentes Delan Santiago,
+Integrantes: Herreño Cifuentes Dilan Santiago,
              Cusba Marin Gabriel Mateo
 Archivo: ui.py - Renderized with pygames.
 """

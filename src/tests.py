@@ -2,7 +2,7 @@
 Computer Science I - Semestre 2026-3
 Equipo: 5
 Juego: Memory Game (Doubly linked list para gestion de cartas)
-Integrantes: Dilan Herreño Y mateo Cusba
+Integrantes: Cusba Marin Gabriel Mateo, Herreño Cifuentes Dilan Santiago
 
 Modulo: tests.py
 pruebas unitarias de DoublyLinkedList y memoryAi
