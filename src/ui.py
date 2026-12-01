@@ -55,7 +55,7 @@ class UI:
             rects.append(row_rects)
         return rects
 
-    # ---------- Entrada ----------
+    # ---------- Enter ----------
     def get_card_at(self, pos):
         """Retorna (fila, columna) de la carta bajo el mouse, o None."""
         for r, row_rects in enumerate(self.card_rects):
@@ -66,3 +66,32 @@ class UI:
 
     def is_restart_click(self, pos):
         return self.restart_rect.collidepoint(pos)
+
+     # ---------- Draw ----------
+    def _draw_text(self, text, font, color, center=None, topleft=None):
+        surface = font.render(text, True, color)
+        rect = surface.get_rect()
+        if center is not None:
+            rect.center = center
+        else:
+            rect.topleft = topleft
+        self.screen.blit(surface, rect)
+
+    def _draw_cards(self, game):
+        for r in range(game.rows):
+            for c in range(game.cols):
+                rect = self.card_rects[r][c]
+                state = game.state[r][c]
+
+                if state == HIDDEN:
+                    color = HIDDEN_COLOR
+                elif state == REVEALED:
+                    color = REVEALED_COLOR
+                else:
+                    color = MATCHED_COLOR
+
+                pygame.draw.rect(self.screen, color, rect, border_radius=10)
+
+                if state != HIDDEN:
+                    self._draw_text(str(game.board[r][c]), self.card_font,
+                                    TEXT_COLOR, center=rect.center)
