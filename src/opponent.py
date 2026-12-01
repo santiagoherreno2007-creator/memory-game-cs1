@@ -9,6 +9,8 @@ contiene las estructuras de datos y los algoritmos del oponente
 No depende de pygame ni de game.py, asi que se puede probar de forma independiente
 """
 
+import random
+
 
 class CardNode:
     """nodo de la lista doblemente enlazada; representa una carta  revelada"""
@@ -141,3 +143,85 @@ class DoublyLinkedList:
                 runner = runner.next
             current = current.next
         return None
+
+
+class MemoryAI:
+    """Oponente del memory game
+
+    usa una DoublyLinkedList como memoria de las cartas reveladas y decide que cartas voltear en
+    en cada turno
+    """
+
+    def __init__(self, seed=None):
+        self.memory = DoublyLinkedList()
+        self.planned_second = None  # segunda jugada planeada(pos2)
+        self._rng = random.Random(seed)  # seed fija ->pruebas reproducibles
+
+        # ------Actualizacion de memoria------
+
+    def observe_card(self, value, position):
+        """Registra carta revelada en la memoria (sin duplicar posiciones)"""
+        self.memory.insert_card(value, position)
+
+    def notify_match(self, pos1, pos2):
+        """Se emparejaron las cartas, se eliminan de la memoria"""
+        self.memory.remove_by_position(pos1)
+        self.memory.remove_by_position(pos2)
+        self.planned_second = None
+
+    # -------DECISION--------
+
+    def _pick_unknown(self, available_positions, exclude=None):
+        """Elige al azar una posición disponible que NO esté en la memoria.
+
+        Si no queda ninguna desconocida, elige cualquiera disponible.
+        Retorna None si no hay candidatas.
+        """
+        candidates = [
+            p
+            for p in available_positions
+            if p != exclude and not self.memory.contains_position(p)
+        ]
+        if not candidates:  # respaldo: todo es conocido
+            candidates = [p for p in available_positions if p != exclude]
+        if not candidates:
+            return None
+        return self._rng.choice(candidates)
+
+    def choose_first_card(self, available_positions):
+        """Elige la primera carta del turno
+
+        1.Si se conoce un par, retorna pos1 y planea pos2
+        2.Si no, explora una carta nueva( fuera de la memoria  )
+        """
+        self.planned_second = None
+
+        pair = self.memory.find_known_pair()
+        if pair is not None:
+            pos1, pos2 = pair
+            self.planned_second = pos2
+            return pos1
+
+        return self._pick_unknown(available_positions)
+
+    def choose_second_card(self, first_pos, first_value, available_positions):
+        """Elige la segunda carta del turno
+        1. si habia una pos2 planeada la retorna
+        2. si no, busca hacia atras una carta con el mismo valor que la primera
+        3. si no hay coincidencia, explora otra carta desconocida
+        """
+
+        # 1. jugada planeada (se valida que siga disponible)
+        if self.planned_second is not None:
+            planned = self.planned_second
+            self.planned_second = None
+            if planned in available_positions and planned != first_pos:
+                return planned
+
+        # 2. coincidencia conocida en la primera carta
+        match = self.memory.search_backward(first_value, exclude_pos=first_pos)
+        if match is not None:
+            return match
+
+        # 3. exploracion
+        return self._pick_unknown(available_positions, exclude=first_pos)
