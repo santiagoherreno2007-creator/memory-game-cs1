@@ -40,3 +40,29 @@ class UI:
         self.card_rects = self._build_card_rects(game.rows, game.cols)
         self.panel_rect = pygame.Rect(560, 59, 220, 482)
         self.restart_rect = pygame.Rect(580, 470, 180, 50)
+
+    def _build_card_rects(self, rows, cols):
+        """Crea una matriz de pygame.Rect, una por carta."""
+        grid_h = rows * CARD_SIZE + (rows - 1) * CARD_GAP
+        grid_y = (HEIGHT - grid_h) // 2
+        rects = []
+        for r in range(rows):
+            row_rects = []
+            for c in range(cols):
+                x = GRID_X + c * (CARD_SIZE + CARD_GAP)
+                y = grid_y + r * (CARD_SIZE + CARD_GAP)
+                row_rects.append(pygame.Rect(x, y, CARD_SIZE, CARD_SIZE))
+            rects.append(row_rects)
+        return rects
+
+    # ---------- Entrada ----------
+    def get_card_at(self, pos):
+        """Retorna (fila, columna) de la carta bajo el mouse, o None."""
+        for r, row_rects in enumerate(self.card_rects):
+            for c, rect in enumerate(row_rects):
+                if rect.collidepoint(pos):
+                    return (r, c)
+        return None
+
+    def is_restart_click(self, pos):
+        return self.restart_rect.collidepoint(pos)
